@@ -86,6 +86,16 @@
     $$('.reveal').forEach(function (el) { el.classList.add('visible'); });
   }
 
+  /* ---------------- Map: load the heavy Google Maps iframe only when scrolled near ---------------- */
+  var mapFrame = $('.map-wrap iframe[data-src]');
+  if (mapFrame) {
+    var loadMap = function () { mapFrame.src = mapFrame.dataset.src; mapFrame.removeAttribute('data-src'); };
+    if ('IntersectionObserver' in window) {
+      var mo = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { mo.disconnect(); loadMap(); } }, { rootMargin: '200px' });
+      mo.observe(mapFrame);
+    } else { loadMap(); }
+  }
+
   /* ---------------- Music ---------------- */
   // Plays the chosen YouTube track through YouTube's official embedded player (hidden, audio only visible as the music button).
   // If YouTube can't load or the video can't be embedded, the site simply stays silent and hides the music button.
