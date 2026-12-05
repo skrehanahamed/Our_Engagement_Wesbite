@@ -544,7 +544,7 @@ html[lang="bn"] .couple-caption { font-family: "Noto Serif Bengali", serif; font
 /* Real illustrated portrait of the couple inside the arch */
 .couple-stage { width: min(440px, 92%); }
 .couple-img { width: 100%; aspect-ratio: 3 / 4.2; object-fit: cover; object-position: 50% 30%; border-radius: 999px 999px 24px 24px; border: 3px solid var(--gold); box-shadow: 0 0 0 7px var(--ivory), 0 0 0 8px var(--alta), 0 26px 60px rgba(10,58,48,.3); filter: none; animation: kenburns2 16s ease-in-out infinite alternate; }
-@keyframes kenburns2 { from { transform: scale(1); } to { transform: scale(1.025); } }
+@keyframes kenburns2 { from { transform: scale(1); } to { transform: scale(1.06) translateY(-1%); } }
 .couple-img:not([hidden]) ~ .couple-svg { display: none; }
 .couple-stage:has(.couple-img:not([hidden])) .couple-arch { display: none; }
 .couple-stage:has(.couple-img:not([hidden])) .couple-caption { margin-top: 26px; }
@@ -617,8 +617,11 @@ html[lang="bn"] .couple-caption { font-family: "Noto Serif Bengali", serif; font
 @keyframes glowpulse { from { opacity: .5; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
 
 .portrait { margin: 56px auto 0; width: min(380px, 88%); }
-.portrait .frame { padding: 8px; border-radius: 999px 999px 22px 22px; background: linear-gradient(160deg, var(--gold), #fff3cf 45%, var(--gold)); box-shadow: 0 24px 56px rgba(10,58,48,.28), 0 0 0 5px var(--ivory), 0 0 0 6px var(--alta); }
-.portrait img { display: block; width: 100%; aspect-ratio: 3 / 4.1; object-fit: cover; object-position: 50% 30%; border-radius: 999px 999px 14px 14px; animation: kenburns2 16s ease-in-out infinite alternate; }
+.portrait .frame { position: relative; overflow: hidden; padding: 8px; border-radius: 999px 999px 22px 22px; background: linear-gradient(160deg, var(--gold), #fff3cf 45%, var(--gold)); box-shadow: 0 24px 56px rgba(10,58,48,.28), 0 0 0 5px var(--ivory), 0 0 0 6px var(--alta); animation: floaty 6s ease-in-out infinite; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.portrait .frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,248,225,.35) 50%, transparent 70%); transform: translateX(-120%); animation: portraitsheen 6s ease-in-out infinite; pointer-events: none; border-radius: inherit; }
+@keyframes portraitsheen { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+.portrait .frame:active { transform: scale(.98); }
+.portrait img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 25%; border-radius: 999px 999px 14px 14px; animation: kenburns2 14s ease-in-out infinite alternate; }
 .portrait figcaption { margin-top: 24px; font-family: var(--serif); font-size: 1.9rem; color: var(--emerald-800); }
 html[lang="bn"] .portrait figcaption { font-family: "Noto Serif Bengali", serif; font-size: 1.5rem; }
 .couple.visible .sofa img { animation: pop 1s cubic-bezier(.2,.9,.3,1.2) both, floaty 7s ease-in-out 1s infinite; }
