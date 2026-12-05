@@ -97,6 +97,17 @@
 
   function startFallback() { musicBtn.hidden = true; }
 
+  var ytApiRequested = false;
+  function loadYTApi() {
+    if (ytApiRequested) return; ytApiRequested = true;
+    var tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.onerror = function () { startFallback(); };
+    document.head.appendChild(tag);
+  }
+  // Preload the API while the splash is idle, so tapping Open doesn't compete with the animation
+  addEventListener('load', function () { setTimeout(loadYTApi, 1500); });
+
   function startYouTube() {
     var host = document.createElement('div');
     host.id = 'yt-host';
@@ -118,13 +129,11 @@
         }
       });
     };
-    var tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    tag.onerror = function () { clearTimeout(failTimer); startFallback(); };
-    document.head.appendChild(tag);
+    if (window.YT && YT.Player) window.onYouTubeIframeAPIReady(); else loadYTApi();
   }
 
-  function startMusic() { startYouTube(); }
+  // Wait until the doors + hero reveal finish so the player's startup doesn't cause jank
+  function startMusic() { setTimeout(startYouTube, 1800); }
 
   musicBtn.addEventListener('click', function () {
     if (!yt) return;
@@ -151,5 +160,6 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
     startMusic();
     entered = true;
+    if (window.startFx) window.startFx();
   });
 })();

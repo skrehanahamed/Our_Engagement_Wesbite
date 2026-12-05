@@ -16,13 +16,15 @@
     });
   });
 
+  var lite = matchMedia('(max-width: 768px), (pointer: coarse)').matches; // phones/tablets: lighter effects
+
   /* Scroll progress + hero parallax */
   var bar = document.getElementById('progress');
   var orn = document.querySelector('.hero-inner');
   function onScroll() {
     var h = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
-    if (!reduce && scrollY < innerHeight) {
+    if (!reduce && !lite && scrollY < innerHeight) {
       orn.style.transform = 'translateY(' + scrollY * 0.25 + 'px)';
       orn.style.opacity = 1 - scrollY / (innerHeight * 0.9);
     }
@@ -54,7 +56,7 @@
   var cv = document.getElementById('fx'), ctx = cv.getContext('2d'), W, H, dpr = Math.min(devicePixelRatio || 1, 2);
   function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   size(); addEventListener('resize', size);
-  var N = W < 600 ? 28 : 55, ps = [];
+  var N = lite ? 14 : 55, ps = [], running = false, last = 0;
   function mk(top) {
     var petal = Math.random() < .35;
     return {
@@ -67,7 +69,11 @@
   var mx = -999, my = -999;
   addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; });
   var t = 0;
-  function frame() {
+  function frame(now) {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    if (lite && now - last < 33) return; // ~30fps on phones
+    last = now;
     t += .016; ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < ps.length; i++) {
       var p = ps[i];
@@ -81,15 +87,17 @@
         ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.28); ctx.fill();
       } else {
         var tw = .4 + .6 * Math.abs(Math.sin(t * 2 + p.tw));
-        ctx.globalAlpha = tw; ctx.shadowColor = '#e8c36a'; ctx.shadowBlur = 8; ctx.fillStyle = '#ffe6a0';
+        ctx.globalAlpha = tw; if (!lite) { ctx.shadowColor = '#e8c36a'; ctx.shadowBlur = 8; } ctx.fillStyle = '#ffe6a0';
         ctx.beginPath(); ctx.moveTo(0, -p.r * 2); ctx.lineTo(p.r * .5, 0); ctx.lineTo(0, p.r * 2); ctx.lineTo(-p.r * .5, 0); ctx.closePath(); ctx.fill();
         ctx.rotate(1.57); ctx.beginPath(); ctx.moveTo(0, -p.r * 2); ctx.lineTo(p.r * .5, 0); ctx.lineTo(0, p.r * 2); ctx.lineTo(-p.r * .5, 0); ctx.closePath(); ctx.fill();
       }
       ctx.restore();
     }
-    requestAnimationFrame(frame);
   }
-  frame();
+  /* Start only after the splash opens (and after its doors finish), pause when tab hidden */
+  function start() { if (!running) { running = true; requestAnimationFrame(frame); } }
+  window.startFx = function () { setTimeout(start, lite ? 1800 : 300); };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) running = false; else if (document.body && !document.body.classList.contains('locked')) start(); });
 })();
 
 /* Hanging flower garlands: jasmine (white), marigold (gold) and rose (red) strands along the top */
