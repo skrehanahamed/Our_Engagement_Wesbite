@@ -668,3 +668,15 @@ html[lang="bn"] .card p, html[lang="bn"] .poster-month { font-weight: 500; }
   .splash .btn.gold { animation: float 3s ease-in-out infinite; }
   .couple.visible .couple-img { animation: pop .8s cubic-bezier(.2,.9,.3,1.2) both; }
 }
+
+/* Mobile: freeze the remaining always-running hero animations (they force constant repaints/filter re-rasterising) */
+@media (max-width: 768px), (pointer: coarse) {
+  .kalka, .crescent, .amp, .scroll-hint b, .lanterns i, .rings .gem, .emblem, .splash .btn.gold { animation: none !important; }
+  .btn.gold::after { animation: none; display: none; }
+  .crescent, .rings svg, .emblem img { filter: none; }
+  .amp { text-shadow: none; }
+  .rings .gem { opacity: 1; }
+  .lanterns i::after { box-shadow: 0 0 12px 3px rgba(240,185,66,.5); }
+  .hero-inner { contain: layout; }
+  body:not(.locked) .hero-inner > * { animation-duration: .6s; }
+}
