@@ -133,7 +133,7 @@
   }
 
   // Wait until the doors + hero reveal finish so the player's startup doesn't cause jank
-  function startMusic() { setTimeout(startYouTube, 1800); }
+  function startMusic() { if (new URLSearchParams(location.search).get('music') === '0') { musicBtn.hidden = true; return; } setTimeout(startYouTube, 1800); }
 
   musicBtn.addEventListener('click', function () {
     if (!yt) return;

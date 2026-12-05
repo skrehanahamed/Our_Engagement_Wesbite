@@ -52,7 +52,9 @@
   }
 
   /* Particle layer: gold sparkles + drifting petals */
-  if (reduce) return;
+  var Q = new URLSearchParams(location.search);
+  if (reduce || (lite && Q.get('fx') !== '1')) { var c0 = document.getElementById('fx'); if (c0) c0.remove(); window.startFx = function () {}; }
+  if (reduce || (lite && Q.get('fx') !== '1')) return; // phones: no particle canvas (use ?fx=1 to force)
   var cv = document.getElementById('fx'), ctx = cv.getContext('2d'), W, H, dpr = Math.min(devicePixelRatio || 1, 2);
   function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   size(); addEventListener('resize', size);
